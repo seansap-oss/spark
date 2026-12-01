@@ -67,4 +67,4 @@ button:focus-visible,a:focus-visible{outline:3px solid #8f50bd;outline-offset:3p
 
 .live-password-row { display:flex; align-items:center; gap:.5rem }
 .live-password-row input { flex:1; min-width:0 }
-.live-password-row .live-password-toggle { flex:none; width:auto; min-height:44px; padding:.4rem .65rem; border:1px solid #d6cce5; border-radius:.65rem; background:white; color:#513476; cursor:pointer }
+.live-password-row .live-password-toggle { flex:none; width:44px; font-size:1.1rem; min-height:44px; padding:.4rem .65rem; border:1px solid #d6cce5; border-radius:.65rem; background:white; color:#513476; cursor:pointer }

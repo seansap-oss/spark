@@ -15,5 +15,5 @@ const before=input.value;panel.dataset.connection='other';t.insertWingmanSuggest
 input.value='x'.repeat(1000);t.insertWingmanSuggestion('2');assert.equal(input.value.length,1000);assert.match(status.textContent,/too long/);
 s.connections[0].status='blocked';input.value='safe';t.insertWingmanSuggestion('0');assert.equal(input.value,'safe');
 assert.ok(!t.wingmanMarkup({interests:['<img src=x onerror=alert(1)>']},'a').includes('<img'));
-const html=fs.readFileSync('index.html','utf8');assert.ok(html.indexOf('wingman.js?v=0.28.0')<html.indexOf('live.js?v=0.28.0'));assert.match(fs.readFileSync('sw.js','utf8'),/wingman.js\?v=0.28.0/);
+const html=fs.readFileSync('index.html','utf8');assert.ok(html.indexOf('wingman.js?v=0.29.0')<html.indexOf('live.js?v=0.29.0'));assert.match(fs.readFileSync('sw.js','utf8'),/wingman.js\?v=0.29.0/);
 console.log('PASS Wingman personalized/fallback starters, preserved drafts, no sending, stale/blocked conversation guards, length limit, escaping, versioned loading/cache.');
