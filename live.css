@@ -62,3 +62,5 @@ button:focus-visible,a:focus-visible{outline:3px solid #8f50bd;outline-offset:3p
 
 .live-gallery-thumbs button>span{display:contents}
 .live-page>.live-switch{margin-right:16px}
+
+.live-wingman{padding:12px 16px;border-top:1px solid #ece5f2;background:#faf7ff}.live-wingman summary{cursor:pointer;font-weight:700;color:#6740a5}.live-wingman p{font-size:14px;line-height:1.5}.live-wingman>div{display:flex;gap:8px;flex-wrap:wrap}.live-wingman button{white-space:normal;text-align:left;font-size:14px;max-width:100%}.live-wingman small{display:block;margin-top:8px}

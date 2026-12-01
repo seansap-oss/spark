@@ -1,5 +1,23 @@
 # Vibely build notes
 
+## v0.26.0 — Photo upload retry
+
+- Preserve the selected photo when image preparation or upload fails; display the error and re-enable the upload button so the member can retry. Successful uploads refresh the gallery and cover as before.
+- Updated versioned assets and offline cache. No database changes.
+- Verified simulated failure and success paths, syntax checks, Wingman and existing chat/auth/cache regression tests. Real photo upload and browser testing remain pending. Not yet installed on D: or deployed.
+
+
+## v0.25.0 — Wingman preview and chat recovery
+
+- Adds a free, local template-based Wingman preview inside matched chats. Three starters use shared/profile interests or general fallback questions. No external AI provider or automatic sending.
+- Selecting a starter appends it to the existing draft, preserves the 1,000-character limit and rejects stale or blocked conversation actions. Suggestions are escaped before display.
+- Includes the D: working copy chat navigation loading/retry improvement.
+- Updates app assets and service-worker cache to v0.25.0. No SQL changes or new premium entitlements.
+- Verified JavaScript syntax and automated Wingman integration, draft safety, 450-message pagination, auth refresh, failed-save, attachment, stale-response and service-worker regressions.
+- Browser layout and real two-account testing of this release remain pending. Billing, premium gallery authorization, optional name/age visibility and full launch review remain unfinished.
+- Built in the Documents workspace with user approval after D: writes failed. This package has not been installed into D: or deployed.
+
+
 ## v0.24.0 — Conversation and editing reliability
 
 - Unsent text stays with its conversation while navigating in the same tab. Drafts are held in memory only: refreshing, closing the tab or signing out clears them. Attachments are not drafts.
