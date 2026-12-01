@@ -1,18 +1,44 @@
-const CACHE='vibely-v0.22.0';
-const CORE=['./','./index.html','./styles.css','./premium.css','./live.css','./config.js','./live.js','./admin.js','./admin.css','./app.js','./manifest.webmanifest','./vibely-icon.svg'];
-self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(CORE)).then(()=>self.skipWaiting())));
-self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));
-self.addEventListener('fetch',event=>{
-  if(event.request.method!=='GET'||new URL(event.request.url).origin!==self.location.origin)return;
-  if(event.request.mode==='navigate'){
-    event.respondWith(fetch(event.request).then(response=>{
-      if(response.ok){const copy=response.clone();caches.open(CACHE).then(cache=>cache.put('./index.html',copy));}
-      return response;
-    }).catch(()=>caches.match('./index.html')));
-    return;
+const CACHE = 'vibely-v0.24.0';
+const CORE = [
+  './', './styles.css', './premium.css', './live.css?v=0.24.0',
+  './admin.css?v=0.24.0', './config.js', './live.js?v=0.24.0',
+  './admin.js?v=0.24.0', './manifest.webmanifest', './vibely-icon.svg'
+];
+const assets = new Set(CORE.slice(1).map(path => new URL(path, self.registration.scope).href));
+const home = new URL('./', self.registration.scope).href;
+const pagePaths = new Set([home, new URL('index.html', home).href].map(url => new URL(url).pathname));
+
+self.addEventListener('install', event => {
+  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(CORE)).then(() => self.skipWaiting()));
+});
+
+self.addEventListener('activate', event => {
+  event.waitUntil(caches.keys().then(keys => Promise.all(
+    keys.filter(key => key.startsWith('vibely-') && key !== CACHE).map(key => caches.delete(key))
+  )).then(() => self.clients.claim()));
+});
+
+async function appResponse(request, key) {
+  const cache = await caches.open(CACHE);
+  let response;
+  try {
+    response = await fetch(request);
+  } catch {
+    return (await cache.match(key)) || Response.error();
   }
-  event.respondWith(caches.match(event.request).then(cached=>cached||fetch(event.request).then(response=>{
-    if(response.ok){const copy=response.clone();caches.open(CACHE).then(cache=>cache.put(event.request,copy));}
-    return response;
-  }).catch(()=>caches.match('./index.html'))));
+  if (response.ok) {
+    try { await cache.put(key, response.clone()); } catch {}
+  }
+  return response;
+}
+
+self.addEventListener('fetch', event => {
+  if (event.request.method !== 'GET') return;
+  const url = new URL(event.request.url);
+  if (url.origin !== self.location.origin) return;
+  if (event.request.mode === 'navigate' && pagePaths.has(url.pathname)) {
+    event.respondWith(appResponse(event.request, home));
+  } else if (assets.has(url.href)) {
+    event.respondWith(appResponse(event.request, url.href));
+  }
 });

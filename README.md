@@ -1,6 +1,6 @@
-# Spark dating app project — Vibely v0.22.0
+# Spark dating app project — Vibely v0.24.0
 
-This folder contains Vibely v0.22.0: the mobile-first Spark beta connected to the separate `sparkapp` Supabase project (`qhnynlpnqsmytpodzmbx`).
+This folder contains Vibely v0.24.0: the mobile-first Spark beta connected to the separate `sparkapp` Supabase project (`qhnynlpnqsmytpodzmbx`).
 
 ## Put this project in the requested folder
 
@@ -10,7 +10,11 @@ Keep this GitHub repository in:
 D:\Spark dating app
 ```
 
-Keep the files together in that folder. In the existing VS Code terminal, run `py -m http.server 5173 --directory "D:\Spark dating app"` and open `http://localhost:5173/`.
+Keep the files together. From the VS Code terminal in the project folder, run `python -m http.server 5173 --bind 127.0.0.1` and open `http://127.0.0.1:5173/` for a visual preview. For signup and password recovery testing, use `http://localhost:5173/` and confirm the exact URL is allowed in Supabase.
+
+## New in v0.24.0
+
+Conversation drafts stay in this open tab, older messages can be loaded, and form errors preserve your work. Offline and delayed-update notices make connection failures visible. See BUILD-NOTES.md for verification and remaining limits.
 
 ## Included in this build
 

@@ -1,4 +1,28 @@
-# Vibely v0.22.0 build notes
+# Vibely build notes
+
+## v0.24.0 — Conversation and editing reliability
+
+- Unsent text stays with its conversation while navigating in the same tab. Drafts are held in memory only: refreshing, closing the tab or signing out clears them. Attachments are not drafts.
+- Load earlier messages in pages of 200 with a timestamp/ID cursor; loaded history remains while new messages refresh. Date separators and empty-conversation guidance are included.
+- Profile photos and gallery thumbnails update in place instead of redrawing the screen and interrupting a form.
+- Validation and request errors preserve current form fields. Profile editing has a Cancel control and duplicate-save protection. Failed sign-in/save requests restore the submit button.
+- Offline sends are stopped before upload, with clear feedback. Delayed chat updates show a retry notice. Late inbox responses after logout are ignored.
+- Keyboard focus indicators and reduced-motion support improved. Assets/cache identify v0.24.0.
+- No SQL migration, project switch, remote deployment or live-user data changes.
+- Verified with JavaScript syntax checks; simulated 450-message pagination (including equal timestamps), conversation races, drafts, offline sends, failed login/profile saves, session refresh and service-worker regression tests. Browser QA with simulated data confirmed 220-message history, switching-chat draft retention, and failed-profile-save recovery.
+- Live two-account tests, email delivery, uploads, moderation and account deletion still need verification on the actual Supabase project. This is a testable beta update, not an audited public-launch release.
+
+
+## v0.23.0 — Core beta fixes
+
+- Chat displays the latest 200 messages, in chronological order. A late response from an earlier conversation cannot overwrite the selected conversation.
+- The chat poll avoids overlapping with itself and preserves scroll position when reading older messages. It waits for voice playback to finish before replacing the message list.
+- A failed refresh after sending no longer removes a saved attachment. Recording and attachment preparation stay tied to the original conversation.
+- Concurrent requests share one session refresh. Temporary startup failures offer a retry while keeping the stored session. An invalid saved session still prompts sign-in.
+- The release launches directly into the live app. The service worker caches the versioned app assets and clears only old Vibely caches.
+- Verification used JavaScript syntax checks and simulated auth, chat, and service-worker requests. Browser and live Supabase checks are pending. This release needs no database migration.
+
+## v0.22.0
 
 This build uses the Spark Supabase project `qhnynlpnqsmytpodzmbx`. The app offers email and password sign-up, confirmation links, password recovery, profile setup for adults, photo galleries, discovery preferences, social profile links with per-link visibility, intro requests, accepted matches, chat, reporting, blocking, moderator review, and self-service account deletion.
 
@@ -54,7 +78,7 @@ My profile now includes dated Timeline, Sent, Received, Passed, Chats, Blocked, 
 
 ## Run locally
 
-Keep this project in `D:\Spark dating app`. In the existing VS Code terminal run `py -m http.server 5173 --directory "D:\Spark dating app"`, then open `http://localhost:5173/`. The app needs internet for Supabase. Refresh after updating to replace old service-worker assets.
+In a VS Code terminal opened in the project folder, run `python -m http.server 5173 --bind 127.0.0.1`, then open `http://localhost:5173/`. The app needs internet for Supabase. Refresh after updating to replace old service-worker assets.
 
 ## Before public launch
 

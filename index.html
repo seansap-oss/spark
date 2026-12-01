@@ -13,7 +13,7 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
   <link rel="stylesheet" href="premium.css" />
-  <link rel="stylesheet" href="live.css?v=0.22.0" /><link rel="stylesheet" href="admin.css?v=0.22.0" />
+  <link rel="stylesheet" href="live.css?v=0.24.0" /><link rel="stylesheet" href="admin.css?v=0.24.0" />
 </head>
 <body>
   <div class="app-shell">
@@ -43,7 +43,7 @@
         <div class="location-pill"><span>⌖</span> <span data-profile-city>Your city</span></div>
         <div class="top-actions"><button class="avatar-button me-avatar" data-view="profile" aria-label="Your profile" data-profile-initial>◉</button></div>
       </header>
-      <section class="content" id="viewRoot" aria-live="polite"></section>
+      <section class="content" id="viewRoot" aria-live="polite"><div class="live-empty"><h1>Loading Vibely</h1><p id="startupStatus">Opening the app…</p></div></section>
       <nav class="mobile-nav" aria-label="Mobile navigation">
         <button class="mobile-nav-item active" data-view="discover"><span>⌕</span><small>Discover</small></button>
         <button class="mobile-nav-item" data-view="likes"><span>♡<i class="mobile-badge" data-likes-count hidden></i></span><small>Likes</small></button>
@@ -57,9 +57,11 @@
   <div id="modalRoot"></div>
   <div class="toast" id="toast" role="status"></div>
   <script src="config.js"></script>
-  <script src="live.js?v=0.22.0"></script><script src="admin.js?v=0.22.0"></script>
-  <script src="app.js"></script>
-  <script>window.sparkLive?.start();</script>
+  <script src="live.js?v=0.24.0"></script><script src="admin.js?v=0.24.0"></script>
+  <script>
+    if (window.sparkLive) window.sparkLive.start();
+    else document.getElementById('startupStatus').textContent = 'Vibely could not load. Reload the page to try again.';
+  </script>
   <script>if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(()=>{});</script>
 </body>
 </html>
