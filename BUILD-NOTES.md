@@ -117,3 +117,7 @@ Replaced the public premium price preview with a free-launch page for everyone. 
 
 ## v0.32.0 — Owner packages and ticker
 Owner dashboard now has Members search, package assignment and revocation, Wingman request placeholder, ticker editor and audit history. Supabase package assignments require a PIN-unlocked owner session and are recorded in an audit table. Plus/Gold/Signature and Private Activity map to existing enforced entitlements. Wingman Assist, Spotlight and Gifts are recorded packages awaiting member-facing fulfilment; they do not send introductions or gift cards. The ticker is off by default and can be edited by the owner. Migration: `supabase/20261201_admin_packages_ticker.sql`, applied to project `qhnynlpnqsmytpodzmbx`. The members list still has a 500-profile cap.
+
+
+## v0.33.0 — Owner entry
+The footer now shows Vibely © 2026. Holding the copyright button for five seconds while signed in opens the owner PIN dialog on desktop or touch. The dialog supports keyboard hold, Escape to close and a lock icon to reveal the entered PIN. Unlock still requires owner account membership and the server-side hashed PIN. No PIN is stored in code.
