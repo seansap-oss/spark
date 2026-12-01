@@ -158,7 +158,7 @@
   function otherId(c){return c.requester_id===state.user?.id?c.recipient_id:c.requester_id}
   function person(id){return state.profiles.find(p=>p.id===id)||{id,name:'Member',age:'',city:'',bio:''}}
   function setNav(){document.querySelectorAll('[data-view]').forEach(el=>el.classList.toggle('active',el.dataset.view===state.view));const incoming=state.profile?state.connections.filter(c=>c.recipient_id===state.user.id&&c.status==='pending').length:0;document.querySelectorAll('[data-likes-count]').forEach(el=>{el.textContent=String(incoming);el.hidden=!incoming;el.style.display=incoming?'':'none'});document.querySelectorAll('[data-chat-count]').forEach(el=>{const count=Object.entries(state.unread).reduce((total,[id,n])=>total+(state.chatPrefs.some(p=>p.connection_id===id&&p.muted)?0:n),0);el.textContent=count>99?'99+':String(count);el.hidden=!count;el.style.display=count?'':'none'});document.querySelectorAll('[data-profile-initial]').forEach(el=>el.textContent=state.profile?.name?.[0]?.toUpperCase()||'◉');document.querySelectorAll('[data-profile-name]').forEach(el=>el.textContent=state.profile?`${state.profile.name}, ${state.profile.age}`:'My profile');document.querySelectorAll('[data-profile-city]').forEach(el=>el.textContent=state.profile?.city||'Your city')}
-  function shell(content){saveDraft();$('#viewRoot').innerHTML=`<div class="live-wrap"><p id="liveConnectionStatus" class="live-connection-status" role="status" hidden></p><p id="liveNotice" class="live-alert" role="status" ${state.notice?'':'hidden'}>${esc(state.notice)}</p>${content}<footer class="app-footer">Vibely · v0.29.0 · Spark online beta · <span id="sparkCopyright" aria-label="Copyright">©</span></footer></div>`;setNav();connectionStatus();window.sparkAdmin?.onRender()}
+  function shell(content){saveDraft();$('#viewRoot').innerHTML=`<div class="live-wrap"><p id="liveConnectionStatus" class="live-connection-status" role="status" hidden></p><p id="liveNotice" class="live-alert" role="status" ${state.notice?'':'hidden'}>${esc(state.notice)}</p>${content}<footer class="app-footer">Vibely · v0.30.0 · Spark online beta · <span id="sparkCopyright" aria-label="Copyright">©</span></footer></div>`;setNav();connectionStatus();window.sparkAdmin?.onRender()}
   function authScreen(){
     const signup=state.authMode==='signup',request=state.authMode==='recovery-request',reset=state.authMode==='recovery-update',confirm=state.authMode==='confirm';
     const title=reset?'Choose a new password':request?'Reset your password':confirm?'Check your inbox':signup?'Create your account':'Welcome back';
@@ -381,9 +381,25 @@ input.value=next;saveDraft();status.textContent='Added to your draft. Review it 
     state.busy=true;let path=null,record=null,saved=false;setBusyForm('livePhotoForm',true);notify('Preparing your photo…');try{const blob=await photoBlob(file);path=`${state.user.id}/${crypto.randomUUID()}.webp`;
       await storageRequest(`spark-profile-photos/${storagePath(path)}`,'POST',blob,'image/webp');
       const rows=await api('/rest/v1/spark_profile_photos','POST',{owner_id:state.user.id,path,slot},{Prefer:'return=representation'});record=rows[0];if(!record)throw Error('Could not save gallery photo.');
-      if(!state.profile.photo_path){const updated=await api(`/rest/v1/spark_profiles?id=eq.${state.user.id}`,'PATCH',{photo_path:path},{Prefer:'return=representation'});if(!updated.length)throw Error('Could not save the cover photo.');state.profile=updated[0];state.profiles=state.profiles.map(p=>p.id===state.user.id?state.profile:p)}
-      state.photos.push(record);state.notice='Photo added to your gallery.';path=null;saved=true;
-    }catch(error){if(record)await api(`/rest/v1/spark_profile_photos?id=eq.${record.id}&owner_id=eq.${state.user.id}`,'DELETE').catch(()=>{});if(path)storageRequest('spark-profile-photos','DELETE',JSON.stringify({prefixes:[path]}),'application/json').catch(()=>{});notify(error.message||'Photo upload failed. Please try again.')}finally{state.busy=false;if(saved)render();else setBusyForm('livePhotoForm',false)}
+      state.photos.push(record);
+      saved=true;
+      state.notice='Photo added to your gallery.';
+      if (!state.profile.photo_path) {
+        try {
+          const updated = await api('/rest/v1/spark_profiles?id=eq.' + state.user.id, 'PATCH', {photo_path:path}, {Prefer:'return=representation'});
+          if (!updated.length) throw Error('Cover update was not confirmed.');
+          state.profile=updated[0];
+          state.profiles=state.profiles.map(profile => profile.id === state.user.id ? state.profile : profile);
+        } catch {
+          state.notice='Photo saved. Refresh to check your cover, or choose Make cover in your gallery.';
+        }
+      }
+    } catch(error) {
+      if(path && !record && error.status >= 400 && error.status < 500) {
+        await storageRequest('spark-profile-photos','DELETE',JSON.stringify({prefixes:[path]}),'application/json').catch(()=>{});
+      }
+      notify(error.message||'Photo upload failed. Please try again.');
+    }finally{state.busy=false;if(saved)render();else setBusyForm('livePhotoForm',false)}
   }
   async function removePhoto(id){const photo=state.photos.find(p=>p.id===id&&p.owner_id===state.user.id);if(!photo||!await askConfirm('Remove this photo?','This removes it from your profile gallery.','Remove photo'))return;
     if(state.profile.photo_path===photo.path){const next=galleryFor(state.user.id).find(p=>p.id!==id);const updated=await api(`/rest/v1/spark_profiles?id=eq.${state.user.id}`,'PATCH',{photo_path:next?.path||null},{Prefer:'return=representation'});if(!updated.length)throw Error('Could not change the cover photo.');state.profile=updated[0];state.profiles=state.profiles.map(p=>p.id===state.user.id?state.profile:p)}

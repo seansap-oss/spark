@@ -31,7 +31,7 @@ async function checkWorker() {
   const worker = {
     self: {registration:{scope},location:{origin:new URL(scope).origin},
       addEventListener:(event,handler)=>listeners[event]=handler,skipWaiting(){},clients:{claim(){}}},
-    caches: {open:async()=>cache,keys:async()=>['vibely-v0.23.0','vibely-v0.29.0','unrelated'],delete:async key=>removed.push(key)},
+    caches: {open:async()=>cache,keys:async()=>['vibely-v0.23.0','vibely-v0.30.0','unrelated'],delete:async key=>removed.push(key)},
     URL,Response,fetch:async()=>{throw Error('offline')}
   };
   vm.runInNewContext(fs.readFileSync('sw.js','utf8'),worker);
@@ -39,8 +39,8 @@ async function checkWorker() {
   await run('install');
   await run('activate');
   assert.deepEqual(removed,['vibely-v0.23.0']);
-  const script = scope+'live.js?v=0.29.0';
-  assert.equal(await (await run('fetch',{request:{method:'GET',url:script}})).text(),'./live.js?v=0.29.0');
+  const script = scope+'live.js?v=0.30.0';
+  assert.equal(await (await run('fetch',{request:{method:'GET',url:script}})).text(),'./live.js?v=0.30.0');
   assert.equal(await (await run('fetch',{request:{method:'GET',url:scope+'index.html',mode:'navigate'}})).text(),'./');
   let intercepted=false;
   listeners.fetch({request:{method:'GET',url:scope+'missing.js'},respondWith:()=>intercepted=true});
