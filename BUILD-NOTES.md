@@ -109,3 +109,7 @@ In a VS Code terminal opened in the project folder, run `python -m http.server 5
 In Supabase Authentication → URL Configuration, verify Site URL `https://spark-plum-beta.vercel.app/` and Redirect URLs `https://spark-plum-beta.vercel.app/` and `http://localhost:5173/`. Test email confirmation, password recovery, gallery upload, two-account matching and chat receipts, blocking, moderation, and account deletion with real accounts on the final domain. No moderator has been assigned by this build. Profiles still use self-declared age; identity verification, billing, calls, and push notifications are pending.
 
 All public Spark tables use Row Level Security. The browser includes only the public project URL and publishable key in `config.js`. Never put a service-role or other secret key in the browser or repository.
+
+
+## v0.31.0 — Free launch and early-member messaging
+Replaced the public premium price preview with a free-launch page for everyone. Added local/global friendship copy, free feature list, and a clearly planned early-member loyalty offer with no guaranteed discount or date. Existing owner pricing records are untouched; checkout remains inactive. Private Activity entitlement checks remain intact. No loyalty rewards engine or payment system is claimed.
