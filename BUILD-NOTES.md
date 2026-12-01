@@ -1,5 +1,11 @@
 # Vibely build notes
 
+## v0.27.0 — Photo preparation reliability
+
+- Rejects empty or unreadable images with clear guidance, checks browser WebP support, releases decoded images, and prevents attempts while offline. Applies to profile photos and photo attachments.
+- Automated tests cover image validation, offline handling, upload retry, existing chat/auth and cache behavior. Real two-account and photo-upload checks remain pending; no database changes.
+
+
 ## v0.26.0 — Photo upload retry
 
 - Preserve the selected photo when image preparation or upload fails; display the error and re-enable the upload button so the member can retry. Successful uploads refresh the gallery and cover as before.
