@@ -1,8 +1,8 @@
-const CACHE = 'vibely-v0.31.0';
+const CACHE = 'vibely-v0.32.0';
 const CORE = [
-  './', './styles.css', './premium.css', './live.css?v=0.31.0',
-  './admin.css?v=0.31.0', './config.js', './live.js?v=0.31.0',
-  './wingman.js?v=0.31.0', './admin.js?v=0.31.0', './manifest.webmanifest', './vibely-icon.svg'
+  './', './styles.css', './premium.css', './live.css?v=0.32.0',
+  './admin.css?v=0.32.0', './config.js', './live.js?v=0.32.0',
+  './wingman.js?v=0.32.0', './admin.js?v=0.32.0', './manifest.webmanifest', './vibely-icon.svg'
 ];
 const assets = new Set(CORE.slice(1).map(path => new URL(path, self.registration.scope).href));
 const home = new URL('./', self.registration.scope).href;

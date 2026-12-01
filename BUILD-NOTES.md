@@ -113,3 +113,7 @@ All public Spark tables use Row Level Security. The browser includes only the pu
 
 ## v0.31.0 — Free launch and early-member messaging
 Replaced the public premium price preview with a free-launch page for everyone. Added local/global friendship copy, free feature list, and a clearly planned early-member loyalty offer with no guaranteed discount or date. Existing owner pricing records are untouched; checkout remains inactive. Private Activity entitlement checks remain intact. No loyalty rewards engine or payment system is claimed.
+
+
+## v0.32.0 — Owner packages and ticker
+Owner dashboard now has Members search, package assignment and revocation, Wingman request placeholder, ticker editor and audit history. Supabase package assignments require a PIN-unlocked owner session and are recorded in an audit table. Plus/Gold/Signature and Private Activity map to existing enforced entitlements. Wingman Assist, Spotlight and Gifts are recorded packages awaiting member-facing fulfilment; they do not send introductions or gift cards. The ticker is off by default and can be edited by the owner. Migration: `supabase/20261201_admin_packages_ticker.sql`, applied to project `qhnynlpnqsmytpodzmbx`. The members list still has a 500-profile cap.
