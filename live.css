@@ -70,3 +70,5 @@ button:focus-visible,a:focus-visible{outline:3px solid #8f50bd;outline-offset:3p
 .live-password-row .live-password-toggle { flex:none; width:44px; font-size:1.1rem; min-height:44px; padding:.4rem .65rem; border:1px solid #d6cce5; border-radius:.65rem; background:white; color:#513476; cursor:pointer }
 
 .live-launch-note{padding:14px 18px;border:1px solid #eadff5;border-radius:16px;background:#faf5ff;font-size:.95rem}.live-launch-note strong{display:block;margin-bottom:5px}
+
+.live-getting-started{margin:0 0 20px;padding:18px 22px;border:1px solid #eadcf3;border-radius:20px;background:#fff}.live-getting-started summary{font-weight:800;color:#7041b5;cursor:pointer}.live-getting-started summary span{display:block;font-size:12px;color:#88758f;margin-top:6px}.live-journey-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:20px}.live-journey-grid article{padding:16px;border-radius:14px;background:#faf6fc}.live-journey-grid strong{color:#69419d}.live-journey-grid p{font-size:14px;line-height:1.65;color:#78677f}@media(max-width:600px){.live-journey-grid{grid-template-columns:1fr}.live-getting-started{padding:16px}}

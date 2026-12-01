@@ -121,3 +121,7 @@ Owner dashboard now has Members search, package assignment and revocation, Wingm
 
 ## v0.33.0 — Owner entry
 The footer now shows Vibely © 2026. Holding the copyright button for five seconds while signed in opens the owner PIN dialog on desktop or touch. The dialog supports keyboard hold, Escape to close and a lock icon to reveal the entered PIN. Unlock still requires owner account membership and the server-side hashed PIN. No PIN is stored in code.
+
+
+## v0.34.0 — Friendship onboarding
+Added an expandable four-step guide to Discover, including profile setup, age/gender/city/goal filters, sent/received requests, and accepted chat. Clarified one-account loyalty guidance and the planned review-based verification process. Online presence, verification badges and loyalty rewards are not implemented and are labelled accordingly. Owner PIN change still awaits the user. This release is not a completed public launch.
