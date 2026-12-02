@@ -48,6 +48,10 @@ async function main(){
   s.user=null;s.profile=null;s.authMode='login';context.fetch=async()=>result({message:'Invalid login credentials'},400);
   await t.submitAuth({email:{value:'example@example.com'},password:{value:'test-password'}});
   assert.equal(s.busy,false);assert.equal(button.disabled,false);assert.equal(button.textContent,'Sign in');assert.equal(alert.textContent,'Invalid login credentials');
+  const authAlert={textContent:'',hidden:true,scrollIntoView(){this.scrolled=true},focus(){this.focused=true}};elements.set('#liveAuthNotice',authAlert);
+  context.fetch=async()=>result({error_code:'invalid_credentials',msg:'Invalid login credentials'},400);
+  await t.submitAuth({email:{value:'example@example.com'},password:{value:'test-password'}});
+  assert.match(authAlert.textContent,/Forgot password/);assert.equal(authAlert.hidden,false);assert.equal(authAlert.scrolled,true);assert.equal(authAlert.focused,true);assert.equal(alert.hidden,true);elements.delete('#liveAuthNotice');
   s.user={id:'u'};s.profile={id:'u'};elements.set('#liveProfileForm',{querySelectorAll:()=>[button]});
   const profileForm={data:{name:'Test',age:'25',gender:'Woman',city:'Imphal',bio:'Keep this text',goal:'Friends first',interest:[],prompt_question:'',prompt_answer:''}};
   context.fetch=async()=>result({message:'Temporary save failure'},503);
