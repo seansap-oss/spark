@@ -125,3 +125,8 @@ The footer now shows Vibely © 2026. Holding the copyright button for five secon
 
 ## v0.34.0 — Friendship onboarding
 Added an expandable four-step guide to Discover, including profile setup, age/gender/city/goal filters, sent/received requests, and accepted chat. Clarified one-account loyalty guidance and the planned review-based verification process. Online presence, verification badges and loyalty rewards are not implemented and are labelled accordingly. Owner PIN change still awaits the user. This release is not a completed public launch.
+
+## v0.36.0 — Combined member discovery
+Discover now includes For you today, Browse everyone, New to Vibely and One at a time. Daily recommendations rank shared interests within the existing daily rotation and show up to six eligible profiles. New to Vibely uses actual profile creation timestamps within 14 days. Cards open the full profile, with photo galleries, prompts, introductions, blocking and reporting. Introduction dialogs include the member's prompt answer as context.
+Existing age, gender, same-city and goal preferences remain saved through Supabase. Extra city-text, interest, first-name and view preferences are saved per account in browser storage and do not sync across devices. Recommendations are included during launch. Results use the existing 200-profile loading limit. Groups and live presence remain future features.
+Validated with discovery, Wingman, feature, regression and photo checks. A production two-account walkthrough is still required before public launch.

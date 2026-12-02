@@ -1,0 +1,13 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const storage=new Map();
+const context=vm.createContext({window:{SPARK_CONFIG:{url:'https://test.invalid',publishableKey:'test'},addEventListener(){}},document:{querySelector:()=>null,querySelectorAll:()=>[],addEventListener(){}},navigator:{onLine:true},localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},setInterval(){},URL,URLSearchParams,Date,console});
+const source=fs.readFileSync('live.js','utf8').replace('  window.sparkLive=','  globalThis.discoveryTest={state,discoveryCandidates,saveDiscoveryOptions,discoveryOptions};\n  window.sparkLive=');
+vm.runInContext(source,context);const {state:s,discoveryCandidates:list,saveDiscoveryOptions:save,discoveryOptions:options}=context.discoveryTest;
+s.user={id:'me'};s.profile={id:'me',city:'Imphal',interests:['Music']};
+s.profiles=[{id:'a',name:'A',age:24,city:'Imphal',gender:'Woman',interests:['Music'],created_at:new Date().toISOString()},{id:'b',name:'B',age:29,city:'Delhi',gender:'Woman',interests:['Food'],created_at:'2020-01-01'},{id:'c',name:'C',age:17,city:'Imphal',gender:'Woman',interests:['Music']}];
+assert.equal(list()[0].id,'a');assert.equal(list().length,2);
+save({mode:'new'});assert.equal(list().length,1);assert.equal(list()[0].id,'a');
+save({mode:'browse',interest:'Food',city:'del',name:'b'});assert.equal(list().length,1);assert.equal(list()[0].id,'b');
+s.user={id:'other'};assert.equal(options().interest,'');s.user={id:'me'};assert.equal(options().interest,'Food');
+save({interest:'',city:'',name:''});s.connections=[{requester_id:'me',recipient_id:'b',status:'pending'}];assert.equal(list().some(p=>p.id==='b'),false);
+console.log('PASS discovery ranking, signup dates, combined filters, adult eligibility, account-scoped storage and pending-request exclusion');
