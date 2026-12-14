@@ -1,4 +1,16 @@
 :root{--sea:#103e3e;--lime:#d6fc63;--ice:#e2f5ef;--ink:#103e3e;--pink:#007969;--purple:#006857}
+.location-pill{cursor:pointer;color:#103e3e;font:inherit}
+.launch-panel,.offer-grid article,.team-note{padding:20px;background:#e3f5ef;color:#103e3e;border-radius:22px;margin:12px 0;overflow-wrap:anywhere}
+.launch-panel{background:#e4f9a9}
+.offer-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr));gap:12px;margin-bottom:16px}
+.offer-grid article{margin:0;display:flex;flex-direction:column;align-items:start}
+.offer-grid article:nth-child(3n+1){background:#fff1cc}
+.offer-grid button{margin-top:auto}
+.offer-grid small,.launch-panel small{font-weight:800;letter-spacing:.04em}
+.offer-grid h2,.launch-panel h2{margin:7px 0;font-size:24px}
+.team-note summary{cursor:pointer;font-weight:700}
+#wingRequests{scroll-margin-top:110px}
+
 #roomList .room-row{background:#dff5eb;border-radius:22px;padding:18px}
 #roomList .room-row:nth-child(3n+2){background:#fff0ca}
 #roomList .room-row:nth-child(3n){background:#eaf9b9}
