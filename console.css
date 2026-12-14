@@ -1,0 +1,17 @@
+.pilot-panel,.custom-offer{margin:16px auto;padding:18px;border:1px solid #17857855;background:#effbf3;color:#113d3e;border-radius:20px;max-width:min(100%,580px);overflow-wrap:anywhere}
+dialog.pilot-panel{margin:auto;width:min(88%,420px)}dialog.pilot-panel::backdrop{background:#08152099}
+.pilot-panel summary{cursor:pointer;font-weight:750}.pilot-panel label{display:block;padding:10px 0}.pilot-panel select,.pilot-panel button,#pilotPanel button{background:#104544;color:white;border:0;border-radius:14px;padding:11px 14px;font:inherit;margin:4px;cursor:pointer}
+#pilotPanel article{display:flex;gap:6px;align-items:center;flex-wrap:wrap;border-bottom:1px solid #83999755;padding:12px 0}#pilotPanel strong{margin-right:auto}#pilotPanel textarea{min-height:86px;width:100%}#pilotPanel article button:last-child{background:#842e28}
+[data-activity]{display:block;color:#137869;font-size:13px}
+html.night{color-scheme:dark;background:#0d191e}
+.night :is(.free-tip,.team-note,.live-launch-note,.live-auth-form,.room-row,.world-stories>*,.offer-grid>*,.owner-metrics>*,.owner-dialog,.owner-package-grid>*,.owner-table>div,.live-chat-list>*,.live-chat,.live-chat-body,.live-message,.live-form,.modal,.live-profile,.live-profile-body,.live-item,.live-header,.live-dialog,.live-page form,.walkthrough,.community-box,.location-pill,.try,.try-log,.try-tabs,.try-foot,.world-links){background:#162932!important;color:#edf9f5!important;border-color:#39525c!important}
+
+.night :is(.owner-console,.live-page) :is(h1,p,small,strong){color:#edf9f5!important;-webkit-text-fill-color:#edf9f5!important}
+.night body,.night #viewRoot,.night main,.night .live-wrap,.night .live-page{background:#0d191e!important;color:#edf9f5!important}
+.night :is(header,footer,nav,aside,dialog,section,article:not(.meet-card),details,form,.owner-console,.world-banner,.live-chat-room,.live-auth,.custom-offer,.pilot-panel,[class*="-card"]:not(.meet-card),[class*="-panel"],[class*="-sidebar"],[class*="-nav"],[class*="-bar"]){background-color:#162932!important;background-image:none!important;border-color:#39525c!important;color:#edf9f5!important}
+.night :is(h1,h2,h3,h4,summary,strong,b,label,p,li,small,span,a,em,time,legend){color:#edf9f5!important;-webkit-text-fill-color:currentColor!important}
+.night :is(input,textarea,select,button:not(.meet-card):not([style*="background"]),[class*="bubble"],[class*="notice"],.live-alert,.owner-launch){color:#effffa!important;background:#24434b!important;border-color:#50737d!important}
+.night :is(button.active,button[aria-selected=true],.live-primary,.pilot-panel button){background:#126757!important;color:white!important}
+.night :is(button:focus-visible,a:focus-visible,input:focus-visible){outline:3px solid #cbfd72}
+.night :is(input,textarea)::placeholder{color:#b6cbc9}
+.night .meet-card{background-color:#162932!important}.night .world-banner svg{opacity:.18}

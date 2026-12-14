@@ -1,4 +1,5 @@
 .env*
 supabase/
 tests/
+android/
 *.md
