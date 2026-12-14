@@ -8,16 +8,44 @@ const people=[
 ['Aren',24,'Kohima','Making a playlist for my next road trip. Any requests?'],
 ['Dev',54,'Jaipur','My balcony garden is taking over. Happy to swap tips!'],
 ['Jade',46,'London','I travel for murals and live music.'],
-['Arun',38,'Shillong','I know a great trail. What’s your favourite view?']
+['Arun',38,'Shillong','I know a great trail. What’s your favourite view?'],
+['Thoibi',26,'Imphal','I spend Sunday mornings at Ima Market. What would you bring home?'],
+['Karthik',32,'Chennai','Filter coffee by the sea. What’s your morning ritual?'],
+['Zuri',29,'Nairobi','I’m learning to DJ. What song always gets you dancing?'],
+['Tashi',24,'Gangtok','Sunrise runs are better with a friend. Hills or flat roads?'],
+['Rumi',41,'Jorhat','My family grows tea. How do you brew yours?'],
+['Caio',37,'Rio de Janeiro','One more swim before sunset. What’s your favourite beach?'],
+['Yui',30,'Osaka','Testing a new milk bread recipe. Sweet or savoury?'],
+['Jas',46,'Amritsar','I collect old records. Which album takes you home?'],
+['Noor',34,'Amman','My first pottery mug leans left. What have you made lately?'],
+['Finn',48,'Dublin','Always reading two books at once. Recommend a third?'],
+['Diya',23,'Lucknow','I sketch old buildings. Show me your favourite street.'],
+['Ato',36,'Kohima','Acoustic evenings on the balcony. What should I play next?']
 ];
 const prompts=['What made you smile today?','Which local story deserves more attention?','What movie would you watch twice?','Which track is on repeat?','Where do you take friends for lunch?','What would you do with a free Saturday?','Which Northeast festival do you love?','What makes a great friend?','What are you learning this year?','What keeps you up late?'];
 const signs=['☀','◉','▶','♫','♨','✦','⛰','♡','↗','☾'];
 let user,topics,dialog,offset=0,choice='Everyone';
 const safe=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
-const face=i=>`<i class="face" style="background-position:${i%3*50}% ${Math.floor(i/3)*50}%"></i>`;
+const face=i=>i>=9?`<i class="face global-face" style="background-position:${(i-9)%4*100/3}% ${Math.floor((i-9)/4)*50}%"></i>`:`<i class="face" style="background-position:${i%3*50}% ${Math.floor(i/3)*50}%"></i>`;
 const btn=(key,label)=>`<button type="button" data-tour="${key}">${label}</button>`;
+
+function worldGrid(){
+ const ids=people.map((_,i)=>i).filter(i=>i>=9&&(choice==='Everyone'||(i%2?'Women':'Men')===choice));
+ const begin=Math.floor(Date.now()/900000)%ids.length;
+ return `<section class="world-section"><h2>Browse the world</h2><p>12 fictional profiles · Tap a photo to practise a hello.</p><div class="world-grid">${ids.slice(begin).concat(ids.slice(0,begin)).map(i=>btn('p'+i,face(i)+`<span><strong>${people[i][0]}, ${people[i][1]}</strong>${people[i][2]}</span>`)).join('')}</div></section>`
+}
+function globe(){
+ const map=window.vibelyLanding?.markup?.match(/<svg class="atlas"[\s\S]*?<\/svg>/)?.[0]||'';
+ return `<div class="world-banner">${map}<small>FREE AT LAUNCH　✦　18+</small><h1>Chat around<br>the <em>world.</em></h1><p>From a gig in Kohima to a café in Rio, see where a hello takes you.</p><i aria-hidden="true">•••</i></div>`
+}
+function stories(member){
+ return `<div class="world-stories"><article><small>✦　VIBE VERIFIED · COMING SOON</small><h2>Put a face to the hello.</h2><p>AI portraits can look convincing. We’re planning checks with Vibely Support so you can see who’s completed a review. A badge can help break the ice. Take your time getting to know each other.</p>
+ ${member?'<button data-live="launch-interest" data-id="Verification">Register for verification ↗</button>':btn('signup','Join free ↗')}</article>
+ <article><small>◎　GROUP CHATS</small><h2>What’s playing in your city?</h2><p>Swap a song in On Repeat, plan a weekend with Northeast Connect or suggest a topic to Vibely Support.</p>
+ ${member?'<button data-view="groups">Join a group chat ↗</button> <button data-live="community-topic">Suggest a topic</button>':btn('login','Sign in for groups ↗')}</article></div>`
+}
 function cards(){
- const all=people.map((_,i)=>i).filter(i=>choice==='Everyone'||([0,2,3,4,7].includes(i)?'Women':'Men')===choice);
+ const all=people.map((_,i)=>i).filter(i=>choice==='Everyone'||(([0,2,3,4,7].includes(i)||i>=9&&i%2)?'Women':'Men')===choice);
  return `<div class="try-tabs">${['Everyone','Women','Men'].map(v=>btn(v,v===choice?'✓ '+v:v)).join('')}</div><div class="try-grid">${[0,1,2].map(j=>{
  const i=all[(offset+j)%all.length],[name,age,city]=people[i];
  return btn('p'+i,face(i)+`<span><b>${name}, ${age}</b>${city}</span>`)
@@ -27,7 +55,7 @@ function tour(){
  return `<section class="try"><div class="try-head"><b>Explore example profiles</b>${btn('tips','How to join')}</div><div id="deck">${cards()}</div></section>`
 }
 function landing(){
- return `<section class="hello"><div><b>FREE TO JOIN　/　18+</b><h1>Good company.<br><em>Great chats.</em></h1><p>Find someone who gets your playlist, your city or your sense of humour.</p>${btn('signup','Join free ↗')} ${btn('login','Sign in')}</div>${tour()}</section>`
+ return `<div class="world-public">${globe()}<div class="world-links">${btn("signup","Join free ↗")} ${btn("login","Sign in")}</div>${tour()}${stories(false)}<div id="worldSamples">${worldGrid()}</div><button data-tour="signup">Create your profile ↗</button></div>`
 }
 function rooms(offline=true){
  return `<div class="try"><b>Practice rooms</b><p>${offline?'Shared rooms are unavailable.':''} Try a conversation here. Only you can see your replies on this device.</p><div class="try-rooms">${topics.map((t,i)=>btn('r'+i,`<i>${signs[i]}</i><span><b>${t}</b>${prompts[i]}</span>›`)).join('')}</div>${offline?'<button data-view="groups">Retry live groups</button>':''}</div>`
@@ -40,8 +68,8 @@ function examples(chat=false){
 function show(key){
  const i=Number(key.slice(1)),person=people[i],room=key.startsWith('r'),data=get();
  if(key==='next'||key==='prev'||['Everyone','Women','Men'].includes(key)){
-  if(key==='next')offset++;else if(key==='prev')offset+=179;else {choice=key;offset=0}
-  document.querySelector('#deck').innerHTML=cards();return
+  if(key==='next')offset++;else if(key==='prev')offset+=2309;else {choice=key;offset=0}
+  document.querySelector('#deck').innerHTML=cards();const grid=document.querySelector('#worldSamples');if(grid)grid.innerHTML=worldGrid();return
  }
  if(key==='signup'||key==='login'){
   dialog?.close();document.querySelector('[data-entry="'+key+'"]').click();return
@@ -75,5 +103,5 @@ document.addEventListener('click',e=>{
  show(key)
  }catch{if(dialog)dialog.textContent='Practice storage unavailable. Enable browser storage and retry.'}
 },true);
-return {starter:i=>i>=0?signs[i]+"  "+prompts[i]:"",tour,landing,rooms,examples,init(id,t){if(user!==id)dialog?.close();user=id;topics=t}}
+return {globe,stories,worldGrid,starter:i=>i>=0?signs[i]+"  "+prompts[i]:"",tour,landing,rooms,examples,init(id,t){if(user!==id)dialog?.close();user=id;topics=t}}
 })();
