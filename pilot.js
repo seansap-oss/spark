@@ -1,61 +1,59 @@
-(()=>{
-const $=s=>document.querySelector(s),root=$('main'),cfg=window.SPARK_CONFIG;
-let pending=false,token=localStorage.pilotSession||'',peer=null,room=false,revision=0;
-function theme(dark){document.documentElement.classList.toggle('dark',dark)}
-theme(localStorage.pilotTheme?localStorage.pilotTheme==='dark':matchMedia('(prefers-color-scheme: dark)').matches);
-$('#theme').onclick=()=>theme((localStorage.pilotTheme=document.documentElement.classList.contains('dark')?'light':'dark')==='dark');
-const status=s=>$('#status').textContent=s;
-function login(message=''){
- revision++;room=false;peer=null;token='';delete localStorage.pilotSession;status(message);
- root.innerHTML='<section><small>INVITATION ONLY · 18+</small><h1>Meet the test crew.</h1><p>Use your private tester ID. Your chats stay inside this pilot. Please leave sensitive information out of test messages.</p><form id="login"><label>Tester ID<input required name="handle" autocapitalize="none" autocomplete="username"></label><label>Password<input required type="password" name="password" autocomplete="current-password"></label><button class="primary">Sign in →</button></form></section>';
- $('#login').onsubmit=e=>{e.preventDefault();request('login',Object.fromEntries(new FormData(e.target)))}
-}
-function open(id,inside=true){
- revision++;peer=id;room=inside;root.innerHTML=inside?'<nav><button id="back">← Chats</button><strong></strong></nav><div id="feed"></div><form id="send"><input required maxlength="800" aria-label="Message" placeholder="Write a message"><button class="primary">Send</button></form>':'<h1>Chats</h1><p id="who"></p><label><input style="width:auto" type="checkbox" id="share"> Share activity with other testers who share theirs</label><div id="contacts"></div><footer><button id="out">Sign out</button></footer>';
- if(inside){
- $('#back').onclick=()=>open(null,false);
- $('#send').onsubmit=e=>{e.preventDefault();let body=$('#send input').value.trim();if(body)request('send',{body})}
- }else{
- $('#share').onchange=e=>request('privacy',{sharing:e.target.checked});
- $('#out').onclick=()=>request('logout')
+// Only the invitation entry point imports this transport. All member screens use live.js.
+window.pilot=(()=>{
+ const cfg=window.SPARK_CONFIG;
+ let token=localStorage.pilotSession,checking=false;
+ function exit(reason){
+  delete localStorage.pilotSession;token=null;sessionStorage.pilotNotice=reason;location.replace('/pilot.html')
  }
- request('read')
-}
-function draw(v){
- const name=id=>v.people.find(p=>p.id===id)?.name||'Unavailable';
- if(!room){
- $('#who').textContent='Signed in as '+name(v.me);$('#share').checked=v.sharing;
- const contacts=$('#contacts');contacts.replaceChildren();
- for(const p of [{id:null,name:'✳ Tester lounge'},...v.people.filter(p=>p.id!==v.me)]){
- const b=document.createElement('button');b.textContent=p.name;
- const tag=document.createElement('small');tag.textContent=!p.id?'Group chat →':!p.seen?'→':Date.now()-Date.parse(p.seen)<30000?'Online':'Seen '+new Date(p.seen).toLocaleString();
- if(!p.id)b.className='primary';b.append(tag);b.onclick=()=>open(p.id);contacts.append(b)}
- return}
- $('nav strong').textContent=peer?name(peer):'Tester lounge · Everyone';
- const box=$('#feed'),bottom=box.scrollHeight-box.clientHeight-box.scrollTop<60;
- box.replaceChildren();for(const p of v.posts){
- const item=document.createElement('article'),meta=document.createElement('small');
- if(p.sender===v.me)item.className='mine';
- meta.textContent=name(p.sender)+' · '+new Date(p.sent).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
- item.append(meta,p.body);box.append(item)}
- if(bottom)box.scrollTop=box.scrollHeight
-}
-async function request(op,extra={}){
- pending=true;const rev=++revision,button=$('form button');if(button)button.disabled=true;
- try{
- const r=await fetch(cfg.url+'/rest/v1/rpc/vibe_pilot',{method:'POST',headers:{apikey:cfg.publishableKey,'Content-Type':'application/json'},body:JSON.stringify({op,args:{token,peer,...extra}}),signal:AbortSignal.timeout(12000)});
- if(!r.ok)throw Error();const v=await r.json();if(rev!==revision)return;
- if(op==='logout')return login();
- if(v.error==='ended'){login('The pilot has ended.');root.replaceChildren();return}
- if(v.error)return login(({paused:'The pilot is paused.',ended:'The pilot has ended.'})[v.error]||v.error);
- status('');
- if(v.token){localStorage.pilotSession=token=v.token;return open(null,false)}
- if(op==='send')$('#send input').value='';
- draw(v)
- }catch{if(rev===revision)login('Connection lost. Check your network and sign in again.')}
- finally{if(rev===revision)pending=false;if(button)button.disabled=false}
-}
-if(token)open(null,false);else login();
-function poll(){if(token&&!pending&&!document.hidden&&!$('form button:disabled'))request('read')}
-setInterval(poll,5000);document.addEventListener('visibilitychange',()=>{root.hidden=document.hidden;if(!document.hidden)poll()})
+ async function send(path,method='GET',body=null,extra={}){
+  const r=await fetch(cfg.url+'/rest/v1/'+path,{method,headers:{apikey:cfg.publishableKey,'Content-Type':'application/json',...(token?{'x-pilot':token}:{}),...extra},body:body===null?undefined:JSON.stringify(body),signal:AbortSignal.timeout(30000)});
+  const text=await r.text(),v=text?JSON.parse(text):null;
+  if(!r.ok){if(v?.message?.includes('Pilot access expired')&&token)exit('Access expired or disabled. Please contact the pilot owner.');throw Object.assign(Error(v?.message||'Request failed'),{status:r.status,code:v?.code})}
+  return v
+ }
+ const rpc=(name,args={})=>send('rpc/'+name,'POST',args);
+ async function api(path,method='GET',body=null,extra={}){
+  if(path==='/auth/v1/user')return rpc('beta_session');
+  if(path==='/auth/v1/logout'){try{await rpc('vibe_pilot',{op:'logout',args:{token}})}finally{exit('Signed out.')}return}
+  if(!path.startsWith('/rest/v1/'))throw Error('Use your pilot ID to sign in.');
+  let route=path.slice(9).replace(/^(rpc\/)?spark_/,(_,p)=>(p||'')+'beta_');
+  const table=route.split('?')[0];
+  if(['beta_moderators','beta_suspended_profiles'].includes(table))return [];
+  if(table==='beta_assists'&&method==='GET')return rpc('beta_assist_list');
+  if(['beta_private_activity_entitlements','beta_member_plans'].includes(table)){
+   const rows=await send('beta_admin_packages?select=package,expires_at');
+   return rows.filter(a=>Date.parse(a.expires_at)>Date.now()&&(table==='beta_member_plans'?['Plus','Gold','Signature'].includes(a.package):a.package==='Private Activity')).map(a=>({...a,tier:a.package}))
+  }
+  return send(route.replace('spark_profiles(name)','spark_profiles:beta_profiles(name)'),method,body,extra)
+ }
+ async function storage(path,method='GET',body=null,contentType=''){
+  const key=decodeURIComponent(path.replace(/^authenticated\//,'').split('/').slice(1).join('/'));
+  if(method==='POST'){
+   const payload=await new Promise((ok,no)=>{const r=new FileReader();r.onerror=no;r.onload=()=>ok(r.result.split(',')[1]);r.readAsDataURL(body)});
+   return send('beta_media','POST',{path:key,owner_id:key.split('/')[0],mime:contentType.split(';')[0],payload})
+  }
+  if(method==='DELETE')return send('beta_media?path=eq.'+encodeURIComponent(JSON.parse(body).prefixes[0]),'DELETE');
+  const [file]=await send('beta_media?select=payload,mime&path=eq.'+encodeURIComponent(key));
+  if(!file)throw Error('Media unavailable');
+  return new Response(Uint8Array.from(atob(file.payload),x=>x.charCodeAt(0)),{headers:{'Content-Type':file.mime}})
+ }
+ function signIn(shell){
+  shell(`<section class="live-page meet">${window.studio.globe()}<form id="testerLogin" class="live-form-card live-auth-form" style="display:grid;gap:16px;padding:24px"><small>PRIVATE PILOT · 18+</small><h1>Welcome back</h1><p role="status"></p><label>Tester ID<input name="handle" placeholder="vibe01" required autocapitalize="none" autocomplete="username"></label><label>Password<input name="password" type="password" autocomplete="current-password" required></label><button class="live-primary">Sign in →</button></form></section>`);
+  const f=document.querySelector('#testerLogin'),msg=f.querySelector('p');
+  msg.textContent=sessionStorage.pilotNotice||'Use your invitation details. On your first visit, set up your profile to appear in Discover.';
+  f.onsubmit=async e=>{
+   e.preventDefault();f.querySelector('button').disabled=true;
+   try{
+    const result=await rpc('vibe_pilot',{op:'login',args:Object.fromEntries(new FormData(f))});
+    if(!result.token)throw Error(({paused:'Testing is paused.',ended:'Testing has ended.'})[result.error]||result.error||'Check your ID and password.');
+    localStorage.pilotSession=result.token;delete sessionStorage.pilotNotice;location.replace('/pilot.html')
+   }catch(error){msg.textContent=error.message;f.querySelector('button').disabled=false}
+  }
+ }
+ async function verify(){
+  if(!token||checking||document.hidden)return;checking=true;
+  try{await rpc('beta_session')}catch{if(token)exit('Connection lost. Please sign in again.')}finally{checking=false}
+ }
+ setInterval(verify,15000);document.addEventListener('visibilitychange',verify);
+ return {api,storage,signIn,session:()=>token?{expires_at:4102444800}:null,activity:args=>rpc('beta_session',args),remove:async()=>{await rpc('beta_delete_self');exit('Tester account deleted.')}}
 })();

@@ -2,6 +2,7 @@ window.vibeTools=(()=>{
  const $=s=>document.querySelector(s),cfg=window.SPARK_CONFIG;
  let copy={},busy=false;
  async function rpc(name,body){
+ if(name==='activity'&&window.pilot)return window.pilot.activity(body);
  const token=window.sparkLive?.getAuth()?.session?.access_token;
  const r=await fetch(cfg.url+'/rest/v1/rpc/vibe_'+name,{method:'POST',headers:{apikey:cfg.publishableKey,...(token?{Authorization:'Bearer '+token}:{}),'Content-Type':'application/json'},body:JSON.stringify(body)});
  const v=await r.json();if(!r.ok)throw Error(v.message||'Unable to save');return v
@@ -40,7 +41,8 @@ window.vibeTools=(()=>{
  f.elements.active.checked=!!data.copy.active;
  f.oninput=()=>{f.querySelector('aside').textContent=Array.from(f.querySelectorAll('textarea')).map(i=>i.value).filter(Boolean).join(' • ')};
  f.oninput();f.onsubmit=e=>{e.preventDefault();act('publish',{...Object.fromEntries(new FormData(f)),active:f.elements.active.checked})};return}
- box.insertAdjacentHTML('beforeend',`<h2>Android pilot · ${data.seats.length}/20</h2><p>Status · ${data.mode} · v0.42.0</p><p>Pause signs out all testers. Ending the pilot is permanent. Account deletion separately removes that tester’s messages.</p><div id="modes"></div><h3>Tester access</h3><form class="owner-form"><label>Tester ID<input required name="handle" pattern="[a-z0-9._\\-]{3,32}"></label><label>New password<input name="password" required type="password" minlength="12" maxlength="64" autocomplete="new-password"></label><button>Create tester</button></form>`);
+ box.insertAdjacentHTML('beforeend',`<h2>Android pilot · ${data.seats.length}/20</h2><p>Status · ${data.mode} · v0.43.0</p><p>Pause signs out all testers. Ending the pilot is permanent. Account deletion separately removes that tester’s messages.</p><div id="modes"></div><h3>Tester access</h3><form class="owner-form"><label>Tester ID<input required name="handle" pattern="[a-z0-9._\\-]{3,32}"></label><label>New password<input name="password" required type="password" minlength="12" maxlength="64" autocomplete="new-password"></label><button>Create tester</button></form>`);
+ window.managePilot?.(box,rpc);
  const btn=(el,title,fn)=>{let b=document.createElement('button');b.textContent=title;b.onclick=fn;el.append(b)};
  if(data.mode!=='ended')for(const mode of [data.mode==='open'?'paused':'open','ended'])btn($('#modes'),({paused:'Pause',open:'Resume',ended:'End permanently'})[mode],()=>{if(confirm('Set pilot to '+mode+'? All sessions will close.'))act('mode',{mode})});
  const f=box.querySelector('form');let id=null;

@@ -1,0 +1,35 @@
+begin;
+do $test$
+declare a uuid; b uuid; t text:=encode(extensions.gen_random_bytes(32),'hex'); c uuid; g uuid; cnt int;
+begin
+insert into pilot.seats(handle,pass,token,expiry) values ('qa43_a','!',sha256(t::bytea),now()+interval '1 minute') returning id into a;
+insert into pilot.seats(handle,pass,token,expiry) values ('qa43_b','!',sha256((t||'b')::bytea),now()+interval '1 minute') returning id into b;
+perform set_config('request.headers',jsonb_build_object('x-pilot',t)::text,true);
+set local role anon;
+insert into public.beta_profiles(id,name,age,gender,city,goal) values(a,'Pilot A',27,'Man','Imphal','Friends first');
+perform set_config('request.headers',jsonb_build_object('x-pilot',t||'b')::text,true);
+insert into public.beta_profiles(id,name,age,gender,city,goal) values(b,'Pilot B',29,'Woman','Imphal','Friends first');
+insert into public.beta_connections(requester_id,recipient_id,intro,status) values(b,a,'Hi there','pending') returning id into c;
+insert into public.beta_assists(connection_id,pitch) values(c,'We both enjoy music.');
+insert into public.beta_launch_claims(user_id,item) values(b,'Spotlight');
+if not exists(select from public.beta_discovery_weights() where profile_id=b and boost=4) then raise exception 'Boost failed';end if;
+select id into g from public.beta_rooms limit 1;
+insert into public.beta_room_members(room_id,user_id) values(g,b);
+insert into public.beta_room_posts(room_id,sender_id,body) values(g,b,'Hello');
+perform set_config('request.headers',jsonb_build_object('x-pilot',t)::text,true);
+if exists(select from public.beta_room_posts where room_id=g) then raise exception 'Room exposed';end if;
+insert into public.beta_room_members(room_id,user_id) values(g,a);
+if not exists(select from public.beta_room_posts where room_id=g and sender_id=b) then raise exception 'Room post missing';end if;
+reset role;
+update public.beta_assists set reply='Test introduction' where connection_id=c;
+set local role anon;
+if not exists(select from public.beta_assist_list() where connection_id=c and reply='Test introduction') then raise exception 'Assist failed';end if;
+update public.beta_connections set status='accepted' where id=c;
+insert into public.beta_messages(sender_id,connection_id,body) values(a,c,'Test chat');
+perform set_config('request.headers',jsonb_build_object('x-pilot',t||'b')::text,true);
+if not exists(select from public.beta_messages where connection_id=c) then raise exception 'Missing message';end if;
+insert into public.beta_blocks(blocker_id,blocked_id,blocked_name) values(b,a,'Pilot A');
+if exists(select from public.beta_messages where connection_id=c) then raise exception 'Block failed';end if;
+reset role;
+end $test$;
+rollback;

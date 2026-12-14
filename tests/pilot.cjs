@@ -1,33 +1,46 @@
 // Run with jsdom 26 available on NODE_PATH.
 const {JSDOM}=require('jsdom'),fs=require('fs'),assert=require('node:assert/strict');
-const {window:w}=new JSDOM(fs.readFileSync('pilot.html','utf8'),{url:'https://example.test/',runScripts:'outside-only'});
+const html=fs.readFileSync('pilot.html','utf8');
+const {window:w}=new JSDOM(html,{url:'https://spark-plum-beta.vercel.app/pilot.html',runScripts:'outside-only',pretendToBeVisual:true});
 const $=s=>w.document.querySelector(s);
-const wait=()=>new Promise(r=>setTimeout(r,20));
+w.matchMedia=()=>({matches:false});w.scrollTo=()=>{};w.HTMLElement.prototype.scrollIntoView=()=>{};
+w.AbortSignal=AbortSignal;w.confirm=()=>true;
 const calls=[];
-w.matchMedia=()=>({matches:false});
-w.AbortSignal=AbortSignal;
-w.SPARK_CONFIG={url:'https://example.test',publishableKey:'fake'};
-w.confirm=()=>true;
-w.fetch=async(url,r)=>{
- const {op,args}=JSON.parse(r.body);calls.push([op,args]);
- return {ok:true,json:async()=>url.endsWith('control')?op==='copy'?{}:{mode:'open',copy:{},seats:[{handle:'vibe01',id:'one',enabled:true}]}:op==='login'?{token:'test'}:{me:'one',sharing:false,people:[{name:'vibe01',id:'one'},{name:'vibe02',id:'two'}],posts:[{sender:'two',body:'<img src=x>',sent:0}]}};
+const member={id:'a',name:'Tester A',age:28,gender:'Woman',city:'Imphal',bio:'Hello',goal:'Friends first',interests:[],created_at:new Date().toISOString()};
+w.fetch=async(url,r={})=>{
+ const table=new URL(url).pathname.split('/').pop(),body=JSON.parse(r.body||'{}');calls.push(table);
+ let v=[];
+ if(table==='beta_session')v={id:'a',email:'tester'};
+ if(table==='beta_profiles')v=[member,{...member,id:'b',name:'Tester B'}];
+ if(table==='beta_rooms')v=[{id:'room',title:'Movie Night',region:''}];
+ if(table==='vibe_control')v={};
+ if(table.startsWith('beta_'))assert.equal(r.headers['x-pilot'],'isolated');
+ if(table.startsWith('spark_'))assert.equal(table,'spark_offer_ticker');
+ return new Response(JSON.stringify(v))
 };
+const pause=()=>new Promise(r=>setTimeout(r,100));
 (async()=>{
-w.eval(fs.readFileSync('pilot.js','utf8'));
-$('#login input').value='vibe01';$('#login [type=password]').value='test';$('#login button').click();await wait();
-assert.equal($('#contacts').children.length,2);
-$('#contacts button:last-child').click();await wait();
-assert.equal($('nav strong').textContent,'vibe02');assert.equal($('article img'),null);
-$('#send input').value='Hi';$('#send button').click();await wait();
-assert.equal(calls.at(-1)[1].peer,'two');assert.equal(calls.at(-1)[0],'send');
-$('#back').click();await wait();$('#contacts button').click();await wait();assert.equal(calls.at(-1)[1].peer,null);
-$('#theme').click();assert.equal(w.localStorage.pilotTheme,'dark');
-$('main').innerHTML='<div id="pilotPanel"></div>';
-w.eval(fs.readFileSync('console.js','utf8'));
-await w.vibeTools.panel('pilot');
-$('article button').click();assert.equal($('form input').value,'vibe01');
-$('form button').click();await wait();assert.equal(calls.at(-1)[0],'save');assert.equal(calls.at(-1)[1].id,'one');
-await w.vibeTools.panel('editor');$('textarea').value='New title';$('form button').click();await wait();
-assert.equal(calls.at(-1)[1].headline,'New title');
-console.log('PASS pilot inbox, private and group routing, escaping, theme, owner edit and publish with mock RPC');
+ for(const s of w.document.querySelectorAll('script[src]'))w.eval(fs.readFileSync(s.getAttribute('src').split('?')[0],'utf8'));
+ await w.sparkLive.start();
+ assert($('#testerLogin'));
+ w.localStorage.setItem('spark-live-session','unrelated');
+ w.localStorage.pilotSession='isolated';
+ w.eval(fs.readFileSync('pilot.js','utf8'));
+ await w.sparkLive.start();await pause();
+ assert($('.meet-card'),$('#viewRoot').textContent.slice(0,200));
+ for(const [page,target] of Object.entries({likes:'#wingRequests',groups:'#rooms',chats:'.live-header',profile:'#profileTitle',premium:'#launchOffers'})){
+ const btn=$('[data-view="'+page+'"]');assert(btn,page);btn.click();await pause();assert($(target),page+' '+$('#viewRoot').textContent.slice(0,120));
+ if(page==='groups')assert($(target).textContent.includes('Movie Night'));
+ if(page==='profile')assert($('[data-live="launch-boost"]'));
+ if(page==='premium')assert($(target).textContent.includes('Spotlight'));
+ }
+ assert.equal(w.localStorage.getItem('spark-live-session'),'unrelated');
+ const panel=w.document.createElement('div');panel.innerHTML='<h3>Tester access</h3>';w.document.body.append(panel);
+ w.eval(fs.readFileSync('pilot-owner.js','utf8'));
+ const actions=[];
+ await w.managePilot(panel,async(name,body)=>{actions.push(body);return {profiles:[member],assists:[{id:'intro',from:'a',to:'b',pitch:'Music'}],rooms:[]}});
+ panel.querySelector('textarea').value='Both of you love jazz.';
+ panel.querySelector('form button').click();await pause();assert.equal(actions.at(-1).op,'reply');
+ panel.querySelectorAll('form')[1].querySelector('button').click();await pause();assert.equal(actions.at(-1).op,'grant');
+  console.log('PASS shared pilot login, Discover, Likes, Wingman, Groups, Chats, Profile and Boost with simulated members')
 })().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>w.close());
