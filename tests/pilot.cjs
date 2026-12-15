@@ -11,7 +11,8 @@ w.fetch=async(url,r={})=>{
  const table=new URL(url).pathname.split('/').pop(),body=JSON.parse(r.body||'{}');calls.push(table);
  let v=[];
  if(table==='beta_session')v={id:'a',email:'tester'};
- if(table==='beta_profiles')v=[member,{...member,id:'b',name:'Tester B'}];
+ if(table==='beta_profiles')v=[member,{...member,id:'b',name:'Tester B'},{...member,id:'c',name:'Tester C'}];
+ if(table==='beta_connections')v=[{id:'match',requester_id:'a',recipient_id:'b',status:'accepted',created_at:member.created_at}];
  if(table==='beta_rooms')v=[{id:'room',title:'Movie Night',region:''}];
  if(table==='vibe_control')v={};
  if(table.startsWith('beta_'))assert.equal(r.headers['x-pilot'],'isolated');
@@ -30,7 +31,21 @@ const pause=()=>new Promise(r=>setTimeout(r,100));
  assert($('.meet-card'),$('#viewRoot').textContent.slice(0,200));
  for(const [page,target] of Object.entries({likes:'#wingRequests',groups:'#rooms',chats:'.live-header',profile:'#profileTitle',premium:'#launchOffers'})){
  const btn=$('[data-view="'+page+'"]');assert(btn,page);btn.click();await pause();assert($(target),page+' '+$('#viewRoot').textContent.slice(0,120));
- if(page==='groups')assert($(target).textContent.includes('Movie Night'));
+ if(page==='groups'){
+  assert($(target).textContent.includes('Movie Night'));
+  $('[data-room="room"]').click();await pause();
+  assert($('#posts'));assert($('.room-compose input'));
+  assert.equal(w.vibelyBack(),'handled');await pause();assert($('#roomList'));
+ }
+ if(page==='chats'){
+  assert(!$('.live-chat-room'));
+  $('[data-live="select-chat"]').click();await pause();
+  assert($('.thread-back'),$('#viewRoot').textContent.slice(0,300));
+  assert.equal(w.vibelyBack(),'handled');await pause();
+  assert($('.live-chat-inbox'));assert(!$('.live-chat-room'));
+  assert.equal(w.vibelyBack(),'handled');assert($('#exitHint'));
+  assert.equal(w.vibelyBack(),'exit');
+ }
  if(page==='profile')assert($('[data-live="launch-boost"]'));
  if(page==='premium')assert($(target).textContent.includes('Spotlight'));
  }

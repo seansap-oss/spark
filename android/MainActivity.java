@@ -67,9 +67,48 @@ public final class MainActivity extends Activity {
    }
    public void onPermissionRequestCanceled(PermissionRequest r){if(audio==r)audio=null;}
   });
-  setContentView(browser);
+  android.widget.FrameLayout safe=new android.widget.FrameLayout(this);
+  safe.setBackgroundColor(android.graphics.Color.WHITE);
+  safe.addView(browser,new android.widget.FrameLayout.LayoutParams(-1,-1));
+  android.view.Window window=getWindow();
+  window.setStatusBarColor(android.graphics.Color.WHITE);
+  window.setNavigationBarColor(android.graphics.Color.WHITE);
+  if(android.os.Build.VERSION.SDK_INT>=30){
+   window.setDecorFitsSystemWindows(false);
+   safe.setOnApplyWindowInsetsListener((v,insets)->{
+    int bars=android.view.WindowInsets.Type.systemBars() | android.view.WindowInsets.Type.displayCutout();
+    android.graphics.Insets edges=insets.getInsets(bars | android.view.WindowInsets.Type.ime());
+    v.setPadding(edges.left,edges.top,edges.right,edges.bottom);
+    return android.view.WindowInsets.CONSUMED;
+   });
+  }else{
+   window.getDecorView().setSystemUiVisibility(android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR|android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
+  }
+  setContentView(safe);
+  if(android.os.Build.VERSION.SDK_INT>=30){
+   int light=android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS|android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+   window.getInsetsController().setSystemBarsAppearance(light,light);
+   safe.requestApplyInsets();
+  }
+  if(android.os.Build.VERSION.SDK_INT>=33){
+   getOnBackInvokedDispatcher().registerOnBackInvokedCallback(android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT,this::handleBack);
+  }
   browser.loadUrl(HOME);
  }
- public void onBackPressed(){browser.evaluateJavascript("(()=>{let d=document.querySelector('dialog[open]');if(d){d.close();return true}let b=document.querySelector('.live-chat-room [data-view=chats]')||document.querySelector('#viewRoot [data-view=profile]');if(b){b.click();return true}return false})()",value->{if(!"true".equals(value))moveTaskToBack(true);});}
+ private long lastBack=-3000;
+ private android.widget.Toast hint;
+ private void handleBack(){
+  browser.evaluateJavascript("window.vibelyBack ? window.vibelyBack() : 'fallback'",value->{
+   if(isFinishing()||isDestroyed())return;
+   if("\"exit\"".equals(value)){moveTaskToBack(true);return;}
+   if(!"\"fallback\"".equals(value)&&!"null".equals(value))return;
+   long now=android.os.SystemClock.elapsedRealtime();
+   if(now-lastBack<2000){if(hint!=null)hint.cancel();moveTaskToBack(true);lastBack=-3000;return;}
+   lastBack=now;
+   hint=android.widget.Toast.makeText(this,"Press back again to exit",android.widget.Toast.LENGTH_SHORT);
+   hint.show();
+  });
+ }
+ @Override public void onBackPressed(){handleBack();}
  protected void onDestroy(){browser.destroy();super.onDestroy();}
 }
