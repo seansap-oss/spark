@@ -47,10 +47,26 @@ function stories(member){
 function cards(){
  const all=people.map((_,i)=>i).filter(i=>choice==='Everyone'||(([0,2,3,4,7].includes(i)||i>=9&&i%2)?'Women':'Men')===choice);
  return `<div class="try-tabs">${['Everyone','Women','Men'].map(v=>btn(v,v===choice?'✓ '+v:v)).join('')}</div><div class="try-grid">${[0,1,2].map(j=>{
- const i=all[(offset+j)%all.length],[name,age,city]=people[i];
+ const i=all[((offset+j)%all.length+all.length)%all.length],[name,age,city]=people[i];
  return btn('p'+i,face(i)+`<span><b>${name}, ${age}</b>${city}</span>`)
  }).join('')}</div><div class="try-foot">${btn('prev','← Back')}<small>Fictional profiles</small>${btn('next','More →')}</div>`
 }
+let swipe;
+document.addEventListener('pointerdown',e=>{
+ const grid=e.target.closest('#deck .try-grid');
+ if(grid&&e.isPrimary&&e.button===0)swipe={grid,id:e.pointerId,x:e.clientX,y:e.clientY}
+});
+document.addEventListener('pointermove',e=>{
+ if(swipe?.id===e.pointerId)swipe.grid.style.translate=Math.max(-70,Math.min(70,(e.clientX-swipe.x)*.5))+'px'
+});
+function finishSwipe(e){
+ if(!swipe||swipe.id!==e.pointerId)return;
+ const {grid,x,y}=swipe;swipe=null;grid.style.translate='';
+ const dx=e.clientX-x;
+ if(grid.isConnected&&e.type==='pointerup'&&Math.abs(dx)>36&&Math.abs(dx)>Math.abs(e.clientY-y))show(dx<0?'next':'prev')
+}
+document.addEventListener('pointerup',finishSwipe);
+document.addEventListener('pointercancel',finishSwipe);
 function tour(){
  return `<section class="try"><div class="try-head"><b>Explore example profiles</b>${btn('tips','How to join')}</div><div id="deck">${cards()}</div></section>`
 }
@@ -68,7 +84,7 @@ function examples(chat=false){
 function show(key){
  const i=Number(key.slice(1)),person=people[i],room=key.startsWith('r'),data=get();
  if(key==='next'||key==='prev'||['Everyone','Women','Men'].includes(key)){
-  if(key==='next')offset++;else if(key==='prev')offset+=2309;else {choice=key;offset=0}
+  if(key==='next')offset++;else if(key==='prev')offset--;else {choice=key;offset=0;try{localStorage.setItem('example-filter-'+user,key)}catch{}}
   document.querySelector('#deck').innerHTML=cards();const grid=document.querySelector('#worldSamples');if(grid)grid.innerHTML=worldGrid();return
  }
  if(key==='signup'||key==='login'){
@@ -87,7 +103,7 @@ function show(key){
  body=`<h2>${room?topics[i]:person[0]}</h2><small>Practice only · Replies stay on this device</small><div class="try-log">${face(sender)}<b>${people[sender][0]}</b><p>${room?prompts[i]:person[3]}</p>${(data[key]||[]).map(m=>`<p class="mine">${safe(m)}</p>`).join('')}</div><form><input required maxlength="500" aria-label="Practice reply" placeholder="Write a reply"><button>Send</button></form>${btn('clear'+key,'Clear conversation')}`
  }
  dialog.innerHTML=`<div class="try-head"><b>FICTIONAL EXAMPLE</b>${btn('exit','Close ×')}</div>${body}`;
- if(!dialog.open)dialog.showModal();
+ dialog.classList.toggle('conversation',!!dialog.querySelector('.try-log'));if(!dialog.open)dialog.showModal();
  const form=dialog.querySelector('form');
  if(form){
  const log=dialog.querySelector('.try-log');log.scrollTop=log.scrollHeight;
@@ -103,5 +119,5 @@ document.addEventListener('click',e=>{
  show(key)
  }catch{if(dialog)dialog.textContent='Practice storage unavailable. Enable browser storage and retry.'}
 },true);
-return {globe,stories,worldGrid,starter:i=>i>=0?signs[i]+"  "+prompts[i]:"",tour,landing,rooms,examples,init(id,t){if(user!==id)dialog?.close();user=id;topics=t}}
+return {globe,stories,worldGrid,starter:i=>i>=0?signs[i]+"  "+prompts[i]:"",tour,landing,rooms,examples,init(id,t){if(user!==id)dialog?.close();user=id;topics=t;try{choice=localStorage.getItem('example-filter-'+id)||'Everyone'}catch{}}}
 })();

@@ -116,3 +116,17 @@ body .live-chat-room>header{padding-left:52px;min-height:60px}
  body #liveMessageForm .live-composer-input{min-width:0}
  @media(max-width:380px){body #liveMessageForm .live-tool:not(.live-mic){width:36px}}
 }
+.people-grid:not(.size-1),#deck .try-grid,.people-grid:not(.size-1) .meet-card,#deck .try-grid button{touch-action:pan-y pinch-zoom;user-select:none}
+.people-grid.size-3{grid-template-rows:repeat(2,minmax(0,1fr));overflow:hidden}
+.people-grid.size-3 .meet-card:first-child{grid-row:1/3}
+body #liveFiltersForm button[hidden]{display:none!important}
+body:has(dialog.conversation[open]){overflow:hidden}
+body dialog.walkthrough.conversation[open]{position:fixed;inset:var(--visible-top,0px) 0 auto;margin:0;width:100%;max-width:none;height:var(--visible-height,100dvh);max-height:none;box-sizing:border-box;border:0;border-radius:0;padding:calc(8px + env(safe-area-inset-top)) 12px calc(6px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:4px;background:var(--paper,white);color:var(--tone,#103e3e);overflow:hidden}
+body dialog.conversation h2{margin:0;font-size:20px}
+body dialog.conversation .try-log{flex:1;min-height:0;max-height:none;background:var(--thread,#edf4f2);padding:12px;overflow-y:auto;border-radius:14px}
+body dialog.conversation .try-log p{width:fit-content;max-width:83%;background:white!important;color:#103e3e!important}
+body dialog.conversation .try-log p.mine{margin-left:auto;background:#105c51!important;color:white!important}
+body dialog.conversation form{margin:0;order:5;flex:none}
+body dialog.conversation input{font-size:16px}
+body dialog.conversation>button{align-self:center;padding:4px 12px;font-size:12px}
+@media(max-height:480px){body dialog.conversation>button,body dialog.conversation>small{display:none}}
